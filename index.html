@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f5d50">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Unterwegs – Wohnmobil-Checklisten</title>
+<style>
+  :root{--ink:#1f2a27;--muted:#64746f;--line:#e2e6e3;--bg:#f6f4ef;--card:#fff;--brand:#2f5d50;--brand2:#4c8c78;--sand:#efe6d4;--ok:#2e9b5e;--bad:#c0503b;--r:14px}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{background:linear-gradient(135deg,#2f5d50,#4c8c78);color:#fff;padding:18px;padding-top:calc(18px + env(safe-area-inset-top));border-radius:0 0 22px 22px;display:flex;align-items:center;gap:12px}
+  header .logo{font-size:34px}
+  header h1{font-size:20px;margin:0}
+  header p{margin:2px 0 0;opacity:.85;font-size:14px}
+  main{padding:14px 14px 96px;max-width:640px;margin:0 auto}
+  nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:10}
+  nav button{flex:1;border:0;background:none;padding:10px 4px 8px;font-size:12px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
+  nav button .i{font-size:20px}
+  nav button.on{color:var(--brand);font-weight:700}
+  .view{display:none}.view.on{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:12px}
+  h2{font-size:19px;margin:4px 0 10px}
+  h3{font-size:15px;margin:0 0 6px;color:var(--brand);text-transform:uppercase;letter-spacing:.5px}
+  .muted{color:var(--muted);font-size:14px}
+  .status{border-radius:var(--r);padding:16px;margin-bottom:12px;color:#fff;font-weight:700;font-size:17px;display:flex;align-items:center;gap:12px;transition:background .3s}
+  .status .big{font-size:30px}
+  .status small{display:block;font-weight:400;opacity:.9;font-size:14px}
+  .bar{height:8px;border-radius:4px;background:rgba(255,255,255,.35);overflow:hidden;margin-top:6px}
+  .bar div{height:100%;background:#fff;transition:width .3s}
+  .item{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer;user-select:none}
+  .item:last-child{border:0}
+  .box{width:26px;height:26px;border-radius:8px;border:2px solid #b9c4bf;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800}
+  .item.done .box{background:var(--ok);border-color:var(--ok)}
+  .item.done .t{color:var(--muted);text-decoration:line-through}
+  .item .t{flex:1}
+  .item .x{border:0;background:none;color:#b0b8b4;font-size:20px;padding:0 4px;display:none}
+  .edit .item .x{display:block}
+  .btn{display:block;width:100%;border:0;border-radius:12px;padding:13px;font-size:16px;font-weight:600;background:var(--brand);color:#fff;margin-top:8px;text-align:center;text-decoration:none}
+  .btn.alt{background:var(--sand);color:var(--brand)}
+  .row{display:flex;gap:8px}.row>*{flex:1}
+  .add{display:flex;gap:8px;margin-top:10px}
+  .add input{flex:1;padding:11px;border:1px solid var(--line);border-radius:10px;font-size:16px}
+  .add button{border:0;border-radius:10px;background:var(--brand2);color:#fff;font-weight:700;padding:0 16px;font-size:20px}
+  .seg{display:flex;background:var(--sand);border-radius:12px;padding:4px;gap:4px;margin-bottom:12px}
+  .seg button{flex:1;border:0;background:none;padding:9px 6px;border-radius:9px;font-size:14px;color:var(--brand)}
+  .seg button.on{background:#fff;font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  .tip{background:#fff7e6;border:1px solid #f0d9a8;border-radius:var(--r);padding:12px 14px;margin-bottom:12px;font-size:15px}
+  .linkbtn{background:none;border:0;color:var(--brand2);font-weight:600;font-size:14px;padding:6px 0}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">🚐</div>
+  <div><h1>Unterwegs</h1><p id="hSub">Nichts vergessen – einfach losfahren</p></div>
+</header>
+
+<main>
+  <!-- ABFAHRT -->
+  <section class="view on" id="v-abfahrt">
+    <div class="seg" id="segA">
+      <button class="on" data-l="abfahrt">🚐 Abfahrt</button>
+      <button data-l="ankunft">🅿️ Ankunft</button>
+    </div>
+    <div class="status" id="aStatus"></div>
+    <div id="aLists"></div>
+    <div class="row">
+      <button class="btn alt" onclick="resetList(curA)">↺ Alles zurücksetzen</button>
+      <button class="btn alt" onclick="toggleEdit()" id="editBtnA">✏️ Bearbeiten</button>
+    </div>
+  </section>
+
+  <!-- PACKEN -->
+  <section class="view" id="v-packen">
+    <div class="status" id="pStatus"></div>
+    <div id="pLists"></div>
+    <div class="row">
+      <button class="btn alt" onclick="resetList('packen')">↺ Neue Reise</button>
+      <button class="btn alt" onclick="toggleEdit()" id="editBtnP">✏️ Bearbeiten</button>
+    </div>
+    <p class="muted">„Neue Reise“ nimmt nur die Haken raus – Ihre Liste bleibt.</p>
+  </section>
+
+  <!-- HUND -->
+  <section class="view" id="v-hund">
+    <div class="status" id="hStatus"></div>
+    <div class="tip" id="ausland">
+      <b>🌍 Fahrt ins Ausland?</b><br>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="auslandChk" style="width:20px;height:20px"> Ja, diesmal geht's über die Grenze</label>
+      <div id="auslandInfo" style="display:none;margin-top:8px">
+        Dann zusätzlich wichtig: <b>EU-Heimtierausweis</b>, gültige <b>Tollwutimpfung</b> und ein <b>Mikrochip</b>. Manche Länder verlangen mehr, z. B. eine Bandwurmbehandlung vor der Einreise. Regeln vorher fürs Reiseland prüfen.
+      </div>
+    </div>
+    <div id="hLists"></div>
+    <div class="row">
+      <button class="btn alt" onclick="resetList('hund')">↺ Neue Reise</button>
+      <button class="btn alt" onclick="toggleEdit()" id="editBtnH">✏️ Bearbeiten</button>
+    </div>
+  </section>
+  <!-- WINTER -->
+  <section class="view" id="v-winter">
+    <div class="status" id="wStatus"></div>
+    <div class="tip">❄️ <b>Wichtigster Punkt:</b> Das ganze Wasser muss raus – vor allem aus dem Boiler. Schon eine Frostnacht kann Leitungen und Boiler sprengen. Die Details stehen in der Bedienungsanleitung Ihres Wohnmobils.</div>
+    <div id="wLists"></div>
+    <div class="row">
+      <button class="btn alt" onclick="resetList('winter')">↺ Nächster Winter</button>
+      <button class="btn alt" onclick="toggleEdit()" id="editBtnW">✏️ Bearbeiten</button>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button class="on" data-go="abfahrt"><span class="i">✅</span>Abfahrt</button>
+  <button data-go="packen"><span class="i">🎒</span>Packen</button>
+  <button data-go="hund"><span class="i">🐕</span>Hund</button>
+  <button data-go="winter"><span class="i">❄️</span>Winterfest</button>
+</nav>
+
+<script>
+/* ======== Startlisten – lassen sich in der App bearbeiten ======== */
+const DEFAULT = {
+  abfahrt: {
+    "Draußen": ["Stromkabel abgesteckt und verstaut","Wasserschlauch / Abwasser verstaut","Auffahrkeile eingesammelt","Stützen hochgekurbelt","Markise eingefahren","Stühle, Tisch, Teppich eingepackt","SAT-Schüssel / Antenne eingefahren","Trittstufe eingefahren"],
+    "Drinnen": ["CPAP-Gerät eingepackt","Gas zu (Flasche oder Hauptventil)","Kühlschrank auf 12 V umgestellt","Dachluken zu","Fenster zu und verriegelt","Schränke und Schubladen zu","Kühlschranktür verriegelt","Lose Sachen gesichert","Toilettenschieber zu"],
+    "Fahrzeug": ["Abwassertank geleert","Licht / Blinker kurz geprüft","Fahrradträger gesichert","Aufbautür abgeschlossen","Hund angeschnallt / gesichert"]
+  },
+  ankunft: {
+    "Stellplatz": ["Eben stellen – Auffahrkeile drunter","Handbremse fest, Gang rein","Stützen runter"],
+    "Versorgung": ["Strom angeschlossen (FI-Schalter geprüft)","Gas auf","Kühlschrank auf 230 V oder Gas","Frischwasser aufgefüllt","Toilettenschieber prüfen"],
+    "Wohlfühlen": ["Markise raus (Wind beachten!)","Stühle & Tisch raus","Hund versorgt: Wasser & Napf"]
+  },
+  packen: {
+    "Papiere": ["Führerschein & Fahrzeugschein","Personalausweis / Reisepass","Krankenversicherungskarte","Stellplatz-Reservierung","Bargeld & Karten","Mautbox / Vignette (falls nötig)"],
+    "Küche": ["Kaffee / Tee","Grundvorräte (Salz, Öl, Nudeln)","Geschirrtücher & Spülmittel","Müllbeutel","Grillzeug"],
+    "Bad & Kleidung": ["Kulturbeutel","Handtücher","Sanitärzusatz für die Toilette","Regenjacke","Wechselkleidung","Hausschuhe"],
+    "Technik & Werkzeug": ["Handy-Ladekabel","Kabeltrommel / CEE-Adapter","Ersatzsicherungen","Taschenlampe","Gasflasche voll?","Wasserwaage"],
+    "Sicherheit": ["Warnwesten für alle","Warndreieck","Verbandskasten","Feuerlöscher geprüft"],
+    "Medikamente & CPAP": ["CPAP-Gerät mit Maske, Schlauch & Netzteil","12-V-Kabel oder Akku fürs CPAP (Stellplatz ohne Strom)","Destilliertes Wasser für den Befeuchter","Persönliche Medikamente","Reiseapotheke"]
+  },
+  winter: {
+    "Wasser (Frostschutz!)": ["Frischwassertank komplett leeren","Boiler über Ablassventil / Frostwächter entleeren","Alle Wasserhähne in Mittelstellung öffnen","Leitungen leerlaufen lassen bzw. ausblasen","Wasserpumpe und Filter entleeren","Duschschlauch und Brausekopf leeren","Abwassertank leeren, Ablass offen lassen","Toilette: Kassette leeren, reinigen, Spülwasser ablassen"],
+    "Strom": ["Aufbaubatterie voll laden","Hauptschalter aus / Batterie abklemmen oder Erhaltungsladung","Starterbatterie prüfen bzw. laden"],
+    "Gas": ["Gasflaschen zudrehen","Flaschen ggf. ausbauen und kühl lagern"],
+    "Innenraum": ["Kühlschrank leeren, reinigen, Tür in Lüftungsstellung","Alle Lebensmittel raus","Polster hochstellen oder mit nach Hause nehmen","Luftentfeuchter aufstellen","Zwangsbelüftungen frei lassen","Schränke einen Spalt offen lassen"],
+    "Außen & Fahrzeug": ["Gründlich waschen, Dichtungen pflegen","Reifendruck leicht erhöhen bzw. Fahrzeug ab und zu bewegen","Handbremse lösen, Gang rein, Keile unterlegen","Atmungsaktive Abdeckung (keine dichte Plane)","Mäuse- und Marderschutz prüfen"],
+    "Papiere & Versicherung": ["Saisonkennzeichen / Ruhezeit beachten","Versicherungsschutz für den Winterstellplatz prüfen","Termin für Gasprüfung und Dichtigkeitsprüfung im Frühjahr notieren"]
+  },
+  hund: {
+    "Futter & Wasser": ["Hundefutter für alle Tage","Leckerlis","Futter- und Wassernapf","Wasserflasche für unterwegs"],
+    "Unterwegs": ["Leine & Halsband/Geschirr","Hundemarke mit Telefonnummer","Kotbeutel","Sicherung fürs Auto (Gurt/Box)","Decke / Hundebett","Spielzeug"],
+    "Gesundheit": ["Impfpass","Zeckenzange","Zeckenschutz","Medikamente vom Tierarzt","Handtuch für nasse Pfoten"]
+  }
+};
+
+/* ======== Speicher (nur auf diesem Gerät) ======== */
+let S;
+function load(){ try{ S=JSON.parse(localStorage.getItem("wm")); }catch(e){} if(!S||!S.lists){ S={lists:JSON.parse(JSON.stringify(DEFAULT)),done:{}}; }
+  for(const k in DEFAULT){ if(!S.lists[k]) S.lists[k]=JSON.parse(JSON.stringify(DEFAULT[k])); }
+  if(!S.v || S.v<2){
+    const p=S.lists.packen; if(p){ if(p["Medikamente"] && !p["Medikamente & CPAP"]){ p["Medikamente & CPAP"]=p["Medikamente"]; delete p["Medikamente"]; }
+      const m=p["Medikamente & CPAP"]||(p["Medikamente & CPAP"]=[]);
+      ["Destilliertes Wasser für den Befeuchter","12-V-Kabel oder Akku fürs CPAP (Stellplatz ohne Strom)","CPAP-Gerät mit Maske, Schlauch & Netzteil"].forEach(t=>{ if(!m.includes(t)) m.unshift(t); }); }
+    const d=S.lists.abfahrt&&S.lists.abfahrt["Drinnen"]; if(d && !d.includes("CPAP-Gerät eingepackt")) d.unshift("CPAP-Gerät eingepackt");
+    S.v=2; save();
+  } }
+function save(){ try{ localStorage.setItem("wm",JSON.stringify(S)); }catch(e){} }
+load();
+
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let editing=false, curA="abfahrt";
+
+function key(list,cat,txt){ return list+"|"+cat+"|"+txt; }
+
+function render(list,boxId,statusId,labels){
+  const L=S.lists[list]; let total=0, done=0;
+  let html="";
+  for(const cat in L){
+    html+=`<div class="card"><h3>${esc(cat)}</h3>`;
+    L[cat].forEach((txt,i)=>{
+      const k=key(list,cat,txt), d=!!S.done[k]; total++; if(d) done++;
+      html+=`<div class="item${d?" done":""}" data-k="${esc(k)}"><div class="box">${d?"✓":""}</div><div class="t">${esc(txt)}</div><button class="x" data-del="${esc(list)}|${esc(cat)}|${i}" aria-label="löschen">×</button></div>`;
+    });
+    html+=`<div class="add" style="display:${editing?"flex":"none"}"><input placeholder="Neuer Punkt …" data-addin="${esc(list)}|${esc(cat)}"><button data-add="${esc(list)}|${esc(cat)}">+</button></div></div>`;
+  }
+  const box=$(boxId); box.innerHTML=html; box.classList.toggle("edit",editing);
+  const pct= total? Math.round(done/total*100):0, all = total>0 && done===total;
+  $(statusId).style.background = all ? "var(--ok)" : (pct>0 ? "var(--brand2)" : "#8a9a94");
+  $(statusId).innerHTML=`<span class="big">${all?labels[0]:labels[1]}</span><div style="flex:1">${all?labels[2]:labels[3]}<small>${done} von ${total} erledigt</small><div class="bar"><div style="width:${pct}%"></div></div></div>`;
+  if(all && navigator.vibrate) navigator.vibrate(80);
+}
+
+const LBL={
+  abfahrt:["🟢","🔴","Alles erledigt – gute Fahrt!","Noch nicht startklar"],
+  ankunft:["🏕️","🅿️","Angekommen – schönen Aufenthalt!","Noch nicht eingerichtet"],
+  packen:["🎉","🎒","Alles eingepackt!","Packliste"],
+  hund:["🐶","🐕","Hund ist startklar!","Hunde-Liste"],
+  winter:["⛄","❄️","Winterfest – bis zum Frühjahr!","Noch nicht winterfest"]
+};
+function renderAll(){
+  render(curA,"aLists","aStatus",LBL[curA]);
+  render("packen","pLists","pStatus",LBL.packen);
+  render("hund","hLists","hStatus",LBL.hund);
+  render("winter","wLists","wStatus",LBL.winter);
+  ["editBtnA","editBtnP","editBtnH","editBtnW"].forEach(id=>$(id).textContent= editing?"✔ Fertig":"✏️ Bearbeiten");
+}
+
+document.addEventListener("click",e=>{
+  const del=e.target.closest("[data-del]");
+  if(del){ e.stopPropagation(); const [l,c,i]=del.dataset.del.split("|"); const txt=S.lists[l][c][+i];
+    if(confirm(`„${txt}“ aus der Liste löschen?`)){ S.lists[l][c].splice(+i,1); delete S.done[key(l,c,txt)]; save(); renderAll(); } return; }
+  const add=e.target.closest("[data-add]");
+  if(add){ addItem(add.dataset.add); return; }
+  const it=e.target.closest(".item");
+  if(it && !editing){ const k=it.dataset.k; S.done[k]=!S.done[k]; if(!S.done[k]) delete S.done[k]; save(); renderAll(); }
+});
+document.addEventListener("keydown",e=>{ if(e.key==="Enter" && e.target.dataset && e.target.dataset.addin){ addItem(e.target.dataset.addin); }});
+function addItem(lc){
+  const [l,c]=lc.split("|"); const inp=document.querySelector(`[data-addin="${CSS.escape(lc)}"]`);
+  const v=(inp.value||"").trim(); if(!v) return;
+  if(!S.lists[l][c].includes(v)) S.lists[l][c].push(v);
+  save(); renderAll();
+  const again=document.querySelector(`[data-addin="${CSS.escape(lc)}"]`); if(again) again.focus();
+}
+function toggleEdit(){ editing=!editing; renderAll(); }
+function resetList(l){
+  if(!confirm("Alle Haken in dieser Liste entfernen?")) return;
+  Object.keys(S.done).forEach(k=>{ if(k.startsWith(l+"|")) delete S.done[k]; }); save(); renderAll();
+}
+
+/* Navigation */
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+b.dataset.go));
+  editing=false; renderAll(); window.scrollTo(0,0);
+});
+document.querySelectorAll("#segA button").forEach(b=>b.onclick=()=>{
+  curA=b.dataset.l; document.querySelectorAll("#segA button").forEach(x=>x.classList.toggle("on",x===b)); renderAll();
+});
+
+/* Ausland */
+$("auslandChk").checked=!!S.ausland;
+$("auslandInfo").style.display=S.ausland?"block":"none";
+$("auslandChk").onchange=()=>{ S.ausland=$("auslandChk").checked; $("auslandInfo").style.display=S.ausland?"block":"none"; save(); };
+
+renderAll();
+if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
+</script>
+</body>
+</html>
